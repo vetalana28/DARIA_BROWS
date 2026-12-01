@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>DARIA BROWS — записи</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
   * { box-sizing: border-box; font-family: 'Montserrat', Arial, sans-serif; }
   body { margin: 0; background: #F7F4ED; color: #655A53; padding: 20px; }
@@ -27,13 +28,15 @@
 <div class="wrap">
   <h1>Записи клиентов</h1>
 
-  <div id="login" class="row">
-    <input type="password" id="pass" placeholder="Пароль мастера">
-    <button id="enter">Войти</button>
-  </div>
+  <form id="login" class="row">
+    <input type="email" id="email" placeholder="E-mail мастера" autocomplete="username" required>
+    <input type="password" id="pass" placeholder="Пароль" autocomplete="current-password" required>
+    <button type="submit">Войти</button>
+  </form>
   <p id="err"></p>
 
   <div id="panel" hidden>
+    <div class="row" style="margin-bottom:12px"><button class="ghost" id="logout">Выйти</button></div>
     <div class="card">
       <div class="row">
         <input type="date" id="blockDate">
@@ -51,67 +54,87 @@
 </div>
 
 <script>
-const API = 'api.php';
+// ↓↓↓ те же данные, что и в booking.js ↓↓↓
+const SUPABASE_URL = 'https://XXXXXXXX.supabase.co';
+const SUPABASE_KEY = 'ВАШ_PUBLISHABLE_ИЛИ_ANON_KEY';
+// ↑↑↑
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (id) => document.getElementById(id);
-let pass = sessionStorage.getItem('adm') || '';
-
-async function call(action, body) {
-  const r = await fetch(`${API}?action=${action}`, {
-    method: body ? 'POST' : 'GET',
-    headers: { 'X-Admin-Password': pass, ...(body ? { 'Content-Type': 'application/json' } : {}) },
-    body: body ? JSON.stringify(body) : undefined
-  });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error || 'Ошибка');
-  return d;
-}
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const fmt = (s) => new Date(s + 'T00:00:00').toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+const showErr = (m) => { $('err').textContent = m || ''; };
 
 async function load() {
-  try {
-    const { bookings, blocks } = await call('admin_list');
-    $('login').hidden = true; $('panel').hidden = false; $('err').textContent = '';
-    const days = {};
-    bookings.forEach((b) => (days[b.date] ||= { b: [], x: [] }).b.push(b));
-    blocks.forEach((x) => (days[x.date] ||= { b: [], x: [] }).x.push(x));
-    const list = $('list'); list.innerHTML = '';
-    const today = new Date().toISOString().slice(0, 10);
-    Object.keys(days).sort().filter((d) => d >= today).forEach((d) => {
-      const h = document.createElement('h2'); h.textContent = fmt(d); list.appendChild(h);
-      days[d].x.forEach((x) => {
-        const c = document.createElement('div'); c.className = 'card blocked';
-        const t = document.createElement('span');
-        t.textContent = x.time === '*' ? 'Весь день закрыт' : `${x.time} — закрыто`;
-        const bt = document.createElement('button'); bt.className = 'ghost'; bt.textContent = 'Открыть';
-        bt.onclick = async () => { await call('admin_unblock', { date: x.date, time: x.time }); load(); };
-        c.append(t, bt); list.appendChild(c);
-      });
-      days[d].b.forEach((b) => {
-        const c = document.createElement('div'); c.className = 'card';
-        const info = document.createElement('div');
-        const line = document.createElement('div');
-        const tm = document.createElement('span'); tm.className = 'time'; tm.textContent = b.time;
-        line.append(tm, document.createTextNode(`${b.name} — ${b.service}`));
-        const ph = document.createElement('a'); ph.href = 'tel:+' + b.phone; ph.className = 'muted'; ph.textContent = '+' + b.phone;
-        info.append(line, ph);
-        const bt = document.createElement('button'); bt.className = 'ghost'; bt.textContent = 'Отменить';
-        bt.onclick = async () => { if (confirm('Отменить запись?')) { await call('admin_cancel', { id: b.id }); load(); } };
-        c.append(info, bt); list.appendChild(c);
-      });
-    });
-    if (!list.children.length) list.textContent = 'Записей пока нет';
-  } catch (e) {
-    sessionStorage.removeItem('adm');
-    $('login').hidden = false; $('panel').hidden = true; $('err').textContent = pass ? e.message : '';
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { $('login').hidden = false; $('panel').hidden = true; return; }
+
+  const { data: isAdmin } = await sb.rpc('is_admin');
+  if (!isAdmin) {
+    await sb.auth.signOut();
+    $('login').hidden = false; $('panel').hidden = true;
+    showErr('У этого аккаунта нет доступа мастера');
+    return;
   }
+  $('login').hidden = true; $('panel').hidden = false; showErr('');
+
+  const from = new Date(); from.setDate(from.getDate() - 1);
+  const [bk, bl] = await Promise.all([
+    sb.from('bookings').select('*').eq('status', 'active').gte('day', iso(from)).order('day').order('slot'),
+    sb.from('blocks').select('*').gte('day', iso(from)).order('day').order('slot')
+  ]);
+  if (bk.error || bl.error) { showErr((bk.error || bl.error).message); return; }
+
+  const days = {};
+  bk.data.forEach((b) => (days[b.day] ||= { b: [], x: [] }).b.push(b));
+  bl.data.forEach((x) => (days[x.day] ||= { b: [], x: [] }).x.push(x));
+
+  const list = $('list'); list.innerHTML = '';
+  const today = iso(new Date());
+  Object.keys(days).sort().filter((d) => d >= today).forEach((d) => {
+    const h = document.createElement('h2'); h.textContent = fmt(d); list.appendChild(h);
+
+    days[d].x.forEach((x) => {
+      const c = document.createElement('div'); c.className = 'card blocked';
+      const t = document.createElement('span');
+      t.textContent = x.slot === '*' ? 'Весь день закрыт' : `${x.slot} — закрыто`;
+      const bt = document.createElement('button'); bt.className = 'ghost'; bt.textContent = 'Открыть';
+      bt.onclick = async () => { await sb.from('blocks').delete().eq('day', x.day).eq('slot', x.slot); load(); };
+      c.append(t, bt); list.appendChild(c);
+    });
+
+    days[d].b.forEach((b) => {
+      const c = document.createElement('div'); c.className = 'card';
+      const info = document.createElement('div');
+      const line = document.createElement('div');
+      const tm = document.createElement('span'); tm.className = 'time'; tm.textContent = b.slot;
+      line.append(tm, document.createTextNode(`${b.name} — ${b.service}`));
+      const ph = document.createElement('a'); ph.href = 'tel:+' + b.phone; ph.className = 'muted'; ph.textContent = '+' + b.phone;
+      info.append(line, ph);
+      const bt = document.createElement('button'); bt.className = 'ghost'; bt.textContent = 'Отменить';
+      bt.onclick = async () => {
+        if (!confirm('Отменить запись?')) return;
+        await sb.from('bookings').update({ status: 'cancelled' }).eq('id', b.id); load();
+      };
+      c.append(info, bt); list.appendChild(c);
+    });
+  });
+  if (!list.children.length) list.textContent = 'Записей пока нет';
 }
-$('enter').onclick = () => { pass = $('pass').value; sessionStorage.setItem('adm', pass); load(); };
-$('pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('enter').click(); });
+
+$('login').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pass').value });
+  if (error) { showErr('Неверный e-mail или пароль'); return; }
+  load();
+});
+$('logout').onclick = async () => { await sb.auth.signOut(); load(); };
 $('blockBtn').onclick = async () => {
   if (!$('blockDate').value) return;
-  await call('admin_block', { date: $('blockDate').value, time: $('blockTime').value }); load();
+  const { error } = await sb.from('blocks').upsert({ day: $('blockDate').value, slot: $('blockTime').value });
+  if (error) showErr(error.message);
+  load();
 };
-if (pass) load();
+load();
 setInterval(() => { if (!$('panel').hidden) load(); }, 60000);
 </script>
 </body>
