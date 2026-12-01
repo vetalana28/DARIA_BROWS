@@ -216,7 +216,12 @@
     $('login').addEventListener('submit', async (e) => {
       e.preventDefault();
       const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pass').value });
-      if (error) { showErr('Неверный e-mail или пароль'); return; }
+      if (error) {
+        showErr(error.message === 'Invalid login credentials'
+          ? 'Неверный e-mail или пароль'
+          : 'Ошибка подключения: ' + error.message);
+        return;
+      }
       load();
     });
     $('logout').onclick = async () => { await sb.auth.signOut(); load(); };
