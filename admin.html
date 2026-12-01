@@ -5,64 +5,349 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>DARIA BROWS — записи</title>
+  <title>DARIA BROWS — кабинет мастера</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <style>
+    :root {
+      --bg: #F7F4ED;
+      --ink: #494239;
+      --mid: #655A53;
+      --sand: #C9B8A6;
+      --line: #E5DBD1;
+      --card: #fff;
+      --err: #B0554A;
+      --ok: #5F7F57;
+    }
+
     * {
       box-sizing: border-box;
       font-family: 'Montserrat', Arial, sans-serif;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     body {
       margin: 0;
-      background: #F7F4ED;
-      color: #655A53;
+      background: var(--bg);
+      color: var(--mid);
       padding: 20px;
     }
 
     .wrap {
-      max-width: 800px;
+      max-width: 1040px;
       margin: 0 auto;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     h1 {
       font-weight: 500;
-      color: #494239;
-      font-size: 26px;
-    }
-
-    h2 {
-      font-size: 16px;
-      color: #494239;
-      margin: 28px 0 10px;
-      text-transform: capitalize;
+      color: var(--ink);
+      font-size: 24px;
+      margin: 0 0 16px;
     }
 
     input,
     select,
     button {
-      padding: 10px 14px;
+      padding: 9px 12px;
       border-radius: 10px;
-      border: 1.5px solid #E5DBD1;
+      border: 1.5px solid var(--line);
       background: #fff;
       font-size: 14px;
-      color: #655A53;
+      color: var(--mid);
+    }
+
+    select,
+    input[type=checkbox] {
+      cursor: pointer;
     }
 
     button {
       cursor: pointer;
-      background: #494239;
-      color: #F7F4ED;
-      border-color: #494239;
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+      transition: opacity .2s;
+    }
+
+    button:hover {
+      opacity: .88;
     }
 
     button.ghost {
       background: transparent;
-      color: #655A53;
-      border-color: #C9B8A6;
+      color: var(--mid);
+      border-color: var(--sand);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .row label {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 13px;
     }
 
     .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 12px rgba(77, 77, 77, .06);
+    }
+
+    .card .row+.row {
+      margin-top: 10px;
+    }
+
+    #err {
+      color: var(--err);
+      min-height: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      background: transparent;
+      color: var(--mid);
+      border-color: var(--sand);
+      border-radius: 30px;
+      padding: 9px 20px;
+    }
+
+    .tab.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .tpl-title {
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chip {
+      width: 38px;
+      height: 34px;
+      padding: 0;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--mid);
+      border-color: var(--line);
+    }
+
+    .chip.on {
+      background: var(--sand);
+      color: #fff;
+      border-color: var(--sand);
+    }
+
+    .hint {
+      font-size: 12px;
+      opacity: .85;
+      margin: 12px 0 0;
+      line-height: 1.5;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav .week {
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 17px;
+      min-width: 200px;
+      text-align: center;
+    }
+
+    .nav button {
+      padding: 8px 14px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .legend i {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 5px;
+      vertical-align: -3px;
+      margin-right: 6px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+    }
+
+    .legend i.on {
+      background: var(--sand);
+      border-color: var(--sand);
+    }
+
+    .legend i.bk {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .grid-wrap {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 54px repeat(7, minmax(88px, 1fr));
+      gap: 6px;
+      min-width: 690px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .corner,
+    .tl {
+      position: sticky;
+      left: 0;
+      background: var(--bg);
+      z-index: 2;
+    }
+
+    .tl {
+      display: flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .dh {
+      text-align: center;
+      padding: 8px 4px;
+      border-radius: 12px;
+      background: #fff;
+      line-height: 1.3;
+    }
+
+    .dh b {
+      display: block;
+      color: var(--ink);
+    }
+
+    .dh span {
+      font-size: 13px;
+    }
+
+    .dh small {
+      display: block;
+      font-size: 11px;
+      opacity: .8;
+      margin-top: 2px;
+    }
+
+    .dh.today {
+      outline: 2px solid var(--sand);
+    }
+
+    .dh.past {
+      opacity: .45;
+    }
+
+    .dact {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .lnk {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--mid);
+      font-size: 11px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .cell {
+      height: 34px;
+      border-radius: 9px;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      cursor: pointer;
+      font-size: 11px;
+      line-height: 31px;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0 4px;
+      transition: background .12s, border-color .12s;
+    }
+
+    .cell:hover {
+      border-color: var(--sand);
+    }
+
+    .cell.on {
+      background: var(--sand);
+      border-color: var(--sand);
+    }
+
+    .cell.bk {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .cell.past {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+
+    h2 {
+      font-size: 16px;
+      color: var(--ink);
+      margin: 24px 0 10px;
+      text-transform: capitalize;
+    }
+
+    .bcard {
       background: #fff;
       border-radius: 16px;
       padding: 14px 18px;
@@ -75,42 +360,80 @@
       box-shadow: 0 2px 10px rgba(77, 77, 77, .06);
     }
 
-    .time {
+    .btime {
       font-weight: 600;
-      color: #494239;
+      color: var(--ink);
       margin-right: 10px;
     }
 
     .muted {
       font-size: 13px;
-      opacity: .8;
-    }
-
-    .row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .blocked {
-      background: #EEE4DA;
-    }
-
-    #err {
-      color: #B0554A;
-      min-height: 20px;
+      opacity: .85;
     }
 
     a {
       color: inherit;
+    }
+
+    dialog {
+      border: none;
+      border-radius: 22px;
+      padding: 26px;
+      max-width: 360px;
+      width: 92%;
+      background: var(--bg);
+      color: var(--mid);
+      box-shadow: 0 20px 50px rgba(73, 66, 57, .35);
+    }
+
+    dialog::backdrop {
+      background: rgba(73, 66, 57, .5);
+    }
+
+    dialog h3 {
+      margin: 0 0 10px;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    dialog p {
+      margin: 6px 0;
+      font-size: 14px;
+    }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 20px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 11px 20px;
+      border-radius: 30px;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all .3s;
+      z-index: 50;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    #toast.bad {
+      background: var(--err);
     }
   </style>
 </head>
 
 <body>
   <div class="wrap">
-    <h1>Записи клиентов</h1>
+    <div class="top">
+      <h1>Кабинет мастера</h1>
+      <button class="ghost" id="logout" hidden>Выйти</button>
+    </div>
 
     <form id="login" class="row">
       <input type="email" id="email" placeholder="E-mail мастера" autocomplete="username" required>
@@ -120,92 +443,393 @@
     <p id="err"></p>
 
     <div id="panel" hidden>
-      <div class="row" style="margin-bottom:12px"><button class="ghost" id="logout">Выйти</button></div>
-      <div class="card">
-        <div class="row">
-          <input type="date" id="blockDate">
-          <select id="blockTime">
-            <option value="*">Весь день</option>
-            <option>10:00</option>
-            <option>11:00</option>
-            <option>12:00</option>
-            <option>14:00</option>
-            <option>15:00</option>
-            <option>16:00</option>
-            <option>17:00</option>
-            <option>18:00</option>
-            <option>19:00</option>
-            <option>20:00</option>
-            <option>21:00</option>
-          </select>
-          <button id="blockBtn">Закрыть для записи</button>
-        </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="schedule">Расписание</button>
+        <button class="tab" data-tab="list">Записи клиентов</button>
       </div>
-      <div id="list"></div>
+
+      <section id="tab-schedule">
+        <div class="card">
+          <div class="tpl-title">Шаблон рабочего дня</div>
+          <div class="row">
+            <label>Первое окно <select id="tFrom"></select></label>
+            <label>Последнее окно <select id="tTo"></select></label>
+            <label>Шаг <select id="tStep">
+                <option value="60">1 час</option>
+                <option value="30">30 минут</option>
+              </select></label>
+          </div>
+          <div class="row">
+            <label><input type="checkbox" id="tBr"> Перерыв</label>
+            <label>с <select id="tBrFrom"></select></label>
+            <label>до <select id="tBrTo"></select></label>
+          </div>
+          <div class="row">
+            <span style="font-size:13px">Рабочие дни:</span>
+            <div class="chips" id="chips"></div>
+          </div>
+          <div class="row">
+            <button id="applyWeek">Открыть окна на этой неделе</button>
+            <button class="ghost" id="copyPrev">Скопировать прошлую неделю</button>
+          </div>
+          <p class="hint">Клиенты видят только те окна, которые вы открыли. Чтобы поменять отдельное окно, нажмите на
+            клетку в таблице (или проведите мышью, чтобы выделить несколько). Над каждым днём есть быстрые кнопки
+            «заполнить» и «очистить».</p>
+        </div>
+
+        <div class="nav">
+          <button class="ghost" id="prevWeek">← Назад</button>
+          <div class="week" id="weekLabel"></div>
+          <div class="row" style="gap:8px">
+            <button class="ghost" id="todayWeek">Сегодня</button>
+            <button class="ghost" id="nextWeek">Вперёд →</button>
+          </div>
+        </div>
+
+        <div class="legend">
+          <span><i></i>закрыто</span>
+          <span><i class="on"></i>окно открыто</span>
+          <span><i class="bk"></i>есть запись (нажмите, чтобы посмотреть)</span>
+        </div>
+
+        <div class="grid-wrap">
+          <div class="grid" id="grid"></div>
+        </div>
+      </section>
+
+      <section id="tab-list" hidden>
+        <div id="list"></div>
+      </section>
     </div>
   </div>
 
+  <dialog id="bkDlg">
+    <h3 id="dlgTitle">Запись</h3>
+    <p id="dlgWho"></p>
+    <p id="dlgService"></p>
+    <p><a id="dlgPhone" href="#"></a></p>
+    <div class="row" style="margin-top:18px">
+      <button id="dlgCancel">Отменить запись</button>
+      <button class="ghost" id="dlgClose">Закрыть</button>
+    </div>
+  </dialog>
+
+  <div id="toast"></div>
+
   <script>
-    // ↓↓↓ те же данные, что и в booking.js ↓↓↓
+    // ↓↓↓ те же данные, что и в script.js ↓↓↓
     const SUPABASE_URL = 'https://dgizmfahqokqufrlwpoc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_lva1EuL7QNfFnAJ7cXhPxg_lUeJOfit';
     // ↑↑↑
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     const $ = (id) => document.getElementById(id);
-    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const fmt = (s) => new Date(s + 'T00:00:00').toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+    const pad = (n) => String(n).padStart(2, '0');
+    const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const parseDay = (s) => new Date(s + 'T00:00:00');
+    const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    const mondayOf = (d) => addDays(d, -((d.getDay() + 6) % 7));
+    const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+    const fmtMin = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+    const WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    const MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    const MON_SHORT = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+
+    function el(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+    let toastTimer;
+    function toast(text, bad) {
+      const t = $('toast');
+      t.textContent = text;
+      t.className = 'show' + (bad ? ' bad' : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.className = ''; }, 2600);
+    }
     const showErr = (m) => { $('err').textContent = m || ''; };
 
-    async function load() {
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session) { $('login').hidden = false; $('panel').hidden = true; return; }
+    // ---------- Настройки шаблона ----------
+    const CFG_KEY = 'dbrows_tpl';
+    let cfg = { from: '10:00', to: '21:00', step: 60, br: true, brFrom: '13:00', brTo: '14:00', days: [1, 1, 1, 1, 1, 1, 0] };
+    try { Object.assign(cfg, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (e) { }
+    const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) { } };
 
-      const { data: isAdmin } = await sb.rpc('is_admin');
-      if (!isAdmin) {
-        await sb.auth.signOut();
-        $('login').hidden = false; $('panel').hidden = true;
-        showErr('У этого аккаунта нет доступа мастера');
-        return;
+    function fillSelect(sel, value) {
+      sel.innerHTML = '';
+      for (let m = 8 * 60; m <= 22 * 60; m += 30) {
+        const o = el('option', '', fmtMin(m)); o.value = fmtMin(m); sel.appendChild(o);
       }
-      $('login').hidden = true; $('panel').hidden = false; showErr('');
+      sel.value = value;
+    }
+    function initTemplateUI() {
+      fillSelect($('tFrom'), cfg.from); fillSelect($('tTo'), cfg.to);
+      fillSelect($('tBrFrom'), cfg.brFrom); fillSelect($('tBrTo'), cfg.brTo);
+      $('tStep').value = String(cfg.step);
+      $('tBr').checked = cfg.br;
+      const chips = $('chips'); chips.innerHTML = '';
+      WD.forEach((w, i) => {
+        const b = el('button', 'chip' + (cfg.days[i] ? ' on' : ''), w);
+        b.type = 'button';
+        b.onclick = () => { cfg.days[i] = cfg.days[i] ? 0 : 1; b.classList.toggle('on'); saveCfg(); };
+        chips.appendChild(b);
+      });
+      const sync = () => {
+        cfg.from = $('tFrom').value; cfg.to = $('tTo').value;
+        cfg.brFrom = $('tBrFrom').value; cfg.brTo = $('tBrTo').value;
+        cfg.br = $('tBr').checked;
+        const ns = Number($('tStep').value);
+        const stepChanged = ns !== cfg.step; cfg.step = ns;
+        saveCfg();
+        if (stepChanged) renderGrid();
+      };
+      ['tFrom', 'tTo', 'tBrFrom', 'tBrTo', 'tBr', 'tStep'].forEach((id) => $(id).addEventListener('change', sync));
+    }
+    function templateTimes() {
+      const out = [];
+      const a = toMin(cfg.from), b = toMin(cfg.to);
+      for (let m = a; m <= b; m += cfg.step) {
+        if (cfg.br && m >= toMin(cfg.brFrom) && m < toMin(cfg.brTo)) continue;
+        out.push(fmtMin(m));
+      }
+      return out;
+    }
 
-      const from = new Date(); from.setDate(from.getDate() - 1);
-      const [bk, bl] = await Promise.all([
-        sb.from('bookings').select('*').eq('status', 'active').gte('day', iso(from)).order('day').order('slot'),
-        sb.from('blocks').select('*').gte('day', iso(from)).order('day').order('slot')
+    // ---------- Данные недели ----------
+    let weekStart = mondayOf(new Date());
+    let open = new Set();          // 'YYYY-MM-DD|HH:MM'
+    let booked = new Map();        // key -> запись
+
+    function weekLabel() {
+      const a = weekStart, b = addDays(weekStart, 6);
+      if (a.getMonth() === b.getMonth()) return `${a.getDate()}–${b.getDate()} ${MON[a.getMonth()]} ${b.getFullYear()}`;
+      return `${a.getDate()} ${MON_SHORT[a.getMonth()]} – ${b.getDate()} ${MON_SHORT[b.getMonth()]} ${b.getFullYear()}`;
+    }
+
+    async function loadWeek() {
+      const from = iso(weekStart), to = iso(addDays(weekStart, 6));
+      const [o, b] = await Promise.all([
+        sb.from('open_slots').select('day,slot').gte('day', from).lte('day', to),
+        sb.from('bookings').select('*').eq('status', 'active').gte('day', from).lte('day', to)
       ]);
-      if (bk.error || bl.error) { showErr((bk.error || bl.error).message); return; }
+      if (o.error || b.error) { toast((o.error || b.error).message, true); return; }
+      open = new Set(o.data.map((r) => r.day + '|' + r.slot));
+      booked = new Map(b.data.map((r) => [r.day + '|' + r.slot, r]));
+      renderGrid();
+    }
 
-      const days = {};
-      bk.data.forEach((b) => (days[b.day] ||= { b: [], x: [] }).b.push(b));
-      bl.data.forEach((x) => (days[x.day] ||= { b: [], x: [] }).x.push(x));
+    function gridTimes() {
+      const set = new Set();
+      for (let m = 8 * 60; m <= 22 * 60 - cfg.step; m += cfg.step) set.add(fmtMin(m));
+      [...open, ...booked.keys()].forEach((k) => set.add(k.split('|')[1]));
+      return [...set].sort();
+    }
 
-      const list = $('list'); list.innerHTML = '';
-      const today = iso(new Date());
-      Object.keys(days).sort().filter((d) => d >= today).forEach((d) => {
-        const h = document.createElement('h2'); h.textContent = fmt(d); list.appendChild(h);
+    function renderGrid() {
+      $('weekLabel').textContent = weekLabel();
+      const g = $('grid'); g.innerHTML = '';
+      const days = [...Array(7)].map((_, i) => addDays(weekStart, i));
+      const todayS = iso(new Date());
+      const times = gridTimes();
 
-        days[d].x.forEach((x) => {
-          const c = document.createElement('div'); c.className = 'card blocked';
-          const t = document.createElement('span');
-          t.textContent = x.slot === '*' ? 'Весь день закрыт' : `${x.slot} — закрыто`;
-          const bt = document.createElement('button'); bt.className = 'ghost'; bt.textContent = 'Открыть';
-          bt.onclick = async () => { await sb.from('blocks').delete().eq('day', x.day).eq('slot', x.slot); load(); };
-          c.append(t, bt); list.appendChild(c);
+      g.appendChild(el('div', 'corner'));
+      days.forEach((d, i) => {
+        const ds = iso(d), past = ds < todayS;
+        const h = el('div', 'dh' + (past ? ' past' : '') + (ds === todayS ? ' today' : ''));
+        let nOpen = 0, nBk = 0;
+        open.forEach((k) => { if (k.startsWith(ds + '|')) nOpen++; });
+        booked.forEach((_, k) => { if (k.startsWith(ds + '|')) nBk++; });
+        h.append(el('b', '', WD[i]), el('span', '', `${d.getDate()} ${MON_SHORT[d.getMonth()]}`),
+          el('small', '', `окон: ${nOpen}` + (nBk ? ` · записей: ${nBk}` : '')));
+        if (!past) {
+          const act = el('div', 'dact');
+          const f = el('button', 'lnk', 'заполнить'); f.type = 'button'; f.onclick = () => fillDays([d]);
+          const c = el('button', 'lnk', 'очистить'); c.type = 'button'; c.onclick = () => clearDay(ds);
+          act.append(f, c); h.appendChild(act);
+        }
+        g.appendChild(h);
+      });
+
+      times.forEach((t) => {
+        g.appendChild(el('div', 'tl', t));
+        days.forEach((d) => {
+          const ds = iso(d), key = ds + '|' + t;
+          const c = el('div', 'cell');
+          c.dataset.key = key;
+          if (ds < todayS) c.classList.add('past');
+          if (booked.has(key)) { c.classList.add('bk'); c.textContent = booked.get(key).name; }
+          else if (open.has(key)) c.classList.add('on');
+          g.appendChild(c);
         });
+      });
+    }
 
-        days[d].b.forEach((b) => {
-          const c = document.createElement('div'); c.className = 'card';
-          const info = document.createElement('div');
-          const line = document.createElement('div');
-          const tm = document.createElement('span'); tm.className = 'time'; tm.textContent = b.slot;
-          line.append(tm, document.createTextNode(`${b.name} — ${b.service}`));
-          const ph = document.createElement('a'); ph.href = 'tel:+' + b.phone; ph.className = 'muted'; ph.textContent = '+' + b.phone;
+    // ---------- Выделение окон (клик / протягивание мышью) ----------
+    let paint = null, suppressClick = false;
+    const newPaint = (key) => ({ mode: open.has(key) ? 'close' : 'open', add: new Set(), rem: new Set() });
+
+    function applyPaint(c) {
+      if (!paint || c.classList.contains('bk') || c.classList.contains('past')) return;
+      const k = c.dataset.key;
+      if (paint.mode === 'open' && !open.has(k)) { open.add(k); c.classList.add('on'); paint.add.add(k); paint.rem.delete(k); }
+      if (paint.mode === 'close' && open.has(k)) { open.delete(k); c.classList.remove('on'); paint.rem.add(k); paint.add.delete(k); }
+    }
+
+    async function flush(p) {
+      const add = [...p.add].map((k) => { const [day, slot] = k.split('|'); return { day, slot }; });
+      const byDay = {};
+      p.rem.forEach((k) => { const [d, s] = k.split('|'); (byDay[d] ||= []).push(s); });
+      if (!add.length && !p.rem.size) return;
+      try {
+        if (add.length) {
+          const { error } = await sb.from('open_slots').upsert(add, { onConflict: 'day,slot', ignoreDuplicates: true });
+          if (error) throw error;
+        }
+        for (const d of Object.keys(byDay)) {
+          const { error } = await sb.from('open_slots').delete().eq('day', d).in('slot', byDay[d]);
+          if (error) throw error;
+        }
+        renderGrid();
+        toast('Сохранено');
+      } catch (e) {
+        toast('Не удалось сохранить: ' + e.message, true);
+        loadWeek();
+      }
+    }
+
+    const grid = $('grid');
+    grid.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      const c = e.target.closest('.cell');
+      if (!c || c.classList.contains('past')) return;
+      suppressClick = true;
+      if (c.classList.contains('bk')) { showBooking(c.dataset.key); return; }
+      paint = newPaint(c.dataset.key);
+      applyPaint(c);
+      e.preventDefault();
+    });
+    grid.addEventListener('pointerover', (e) => {
+      if (!paint) return;
+      const c = e.target.closest('.cell');
+      if (c) applyPaint(c);
+    });
+    window.addEventListener('pointerup', () => {
+      if (paint) { const p = paint; paint = null; flush(p); }
+      setTimeout(() => { suppressClick = false; }, 50);
+    });
+    grid.addEventListener('click', (e) => {          // касание на телефоне / планшете
+      if (suppressClick) { suppressClick = false; return; }
+      const c = e.target.closest('.cell');
+      if (!c || c.classList.contains('past')) return;
+      if (c.classList.contains('bk')) { showBooking(c.dataset.key); return; }
+      paint = newPaint(c.dataset.key);
+      applyPaint(c);
+      const p = paint; paint = null; flush(p);
+    });
+
+    // ---------- Массовые действия ----------
+    async function upsertRows(rows) {
+      const { error } = await sb.from('open_slots').upsert(rows, { onConflict: 'day,slot', ignoreDuplicates: true });
+      if (error) { toast(error.message, true); return false; }
+      rows.forEach((r) => open.add(r.day + '|' + r.slot));
+      renderGrid();
+      return true;
+    }
+
+    async function fillDays(list) {
+      const times = templateTimes();
+      if (!times.length) { toast('Проверьте шаблон дня', true); return; }
+      const today = iso(new Date()), rows = [];
+      list.forEach((d) => {
+        const ds = iso(d); if (ds < today) return;
+        times.forEach((t) => { if (!open.has(ds + '|' + t)) rows.push({ day: ds, slot: t }); });
+      });
+      if (!rows.length) { toast('Эти окна уже открыты'); return; }
+      if (await upsertRows(rows)) toast(`Открыто окон: ${rows.length}`);
+    }
+
+    async function clearDay(ds) {
+      const hasBk = [...booked.keys()].some((k) => k.startsWith(ds + '|'));
+      const msg = hasBk
+        ? 'В этот день уже есть записи — они останутся, но закроются остальные окна. Очистить день?'
+        : 'Закрыть все окна на этот день?';
+      if (!confirm(msg)) return;
+      const { error } = await sb.from('open_slots').delete().eq('day', ds);
+      if (error) { toast(error.message, true); return; }
+      [...open].forEach((k) => { if (k.startsWith(ds + '|')) open.delete(k); });
+      renderGrid();
+      toast('День очищен');
+    }
+
+    $('applyWeek').onclick = () => {
+      const list = [...Array(7)].map((_, i) => addDays(weekStart, i)).filter((_, i) => cfg.days[i]);
+      if (!list.length) { toast('Выберите рабочие дни', true); return; }
+      fillDays(list);
+    };
+
+    $('copyPrev').onclick = async () => {
+      const from = iso(addDays(weekStart, -7)), to = iso(addDays(weekStart, -1));
+      const { data, error } = await sb.from('open_slots').select('day,slot').gte('day', from).lte('day', to);
+      if (error) { toast(error.message, true); return; }
+      const today = iso(new Date());
+      const rows = data
+        .map((r) => ({ day: iso(addDays(parseDay(r.day), 7)), slot: r.slot }))
+        .filter((r) => r.day >= today && !open.has(r.day + '|' + r.slot));
+      if (!data.length) { toast('На прошлой неделе не было окон'); return; }
+      if (!rows.length) { toast('Всё уже скопировано'); return; }
+      if (await upsertRows(rows)) toast(`Скопировано окон: ${rows.length}`);
+    };
+
+    $('prevWeek').onclick = () => { weekStart = addDays(weekStart, -7); loadWeek(); };
+    $('nextWeek').onclick = () => { weekStart = addDays(weekStart, 7); loadWeek(); };
+    $('todayWeek').onclick = () => { weekStart = mondayOf(new Date()); loadWeek(); };
+
+    // ---------- Карточка записи ----------
+    let dlgBooking = null;
+    function showBooking(key) {
+      const b = booked.get(key); if (!b) return;
+      dlgBooking = b;
+      $('dlgTitle').textContent = `${parseDay(b.day).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}, ${b.slot}`;
+      $('dlgWho').textContent = b.name;
+      $('dlgService').textContent = b.service;
+      $('dlgPhone').textContent = '+' + b.phone;
+      $('dlgPhone').href = 'tel:+' + b.phone;
+      $('bkDlg').showModal();
+    }
+    $('dlgClose').onclick = () => $('bkDlg').close();
+    $('dlgCancel').onclick = async () => {
+      if (!dlgBooking || !confirm('Отменить эту запись? Окно останется открытым.')) return;
+      const { error } = await sb.from('bookings').update({ status: 'cancelled' }).eq('id', dlgBooking.id);
+      if (error) { toast(error.message, true); return; }
+      $('bkDlg').close();
+      toast('Запись отменена');
+      loadWeek(); loadList();
+    };
+
+    // ---------- Список записей ----------
+    async function loadList() {
+      const from = addDays(new Date(), -1);
+      const { data, error } = await sb.from('bookings').select('*').eq('status', 'active')
+        .gte('day', iso(from)).order('day').order('slot');
+      const list = $('list'); list.innerHTML = '';
+      if (error) { list.textContent = error.message; return; }
+      const today = iso(new Date()), days = {};
+      data.filter((b) => b.day >= today).forEach((b) => (days[b.day] ||= []).push(b));
+      Object.keys(days).sort().forEach((d) => {
+        list.appendChild(el('h2', '', parseDay(d).toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })));
+        days[d].forEach((b) => {
+          const c = el('div', 'bcard');
+          const info = el('div'); const line = el('div');
+          line.append(el('span', 'btime', b.slot), document.createTextNode(`${b.name} — ${b.service}`));
+          const ph = el('a', 'muted', '+' + b.phone); ph.href = 'tel:+' + b.phone;
           info.append(line, ph);
-          const bt = document.createElement('button'); bt.className = 'ghost'; bt.textContent = 'Отменить';
+          const bt = el('button', 'ghost', 'Отменить');
           bt.onclick = async () => {
             if (!confirm('Отменить запись?')) return;
-            await sb.from('bookings').update({ status: 'cancelled' }).eq('id', b.id); load();
+            await sb.from('bookings').update({ status: 'cancelled' }).eq('id', b.id);
+            loadList(); loadWeek();
           };
           c.append(info, bt); list.appendChild(c);
         });
@@ -213,26 +837,46 @@
       if (!list.children.length) list.textContent = 'Записей пока нет';
     }
 
+    document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === t));
+      $('tab-schedule').hidden = t.dataset.tab !== 'schedule';
+      $('tab-list').hidden = t.dataset.tab !== 'list';
+      if (t.dataset.tab === 'list') loadList(); else loadWeek();
+    }));
+
+    // ---------- Вход ----------
+    let started = false;
+    async function load() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) { $('login').hidden = false; $('panel').hidden = true; $('logout').hidden = true; return; }
+
+      const { data: isAdmin } = await sb.rpc('is_admin');
+      if (!isAdmin) {
+        await sb.auth.signOut();
+        $('login').hidden = false; $('panel').hidden = true; $('logout').hidden = true;
+        showErr('У этого аккаунта нет доступа мастера');
+        return;
+      }
+      $('login').hidden = true; $('panel').hidden = false; $('logout').hidden = false; showErr('');
+      if (!started) { started = true; initTemplateUI(); }
+      loadWeek();
+    }
+
     $('login').addEventListener('submit', async (e) => {
       e.preventDefault();
       const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pass').value });
       if (error) {
-        showErr(error.message === 'Invalid login credentials'
-          ? 'Неверный e-mail или пароль'
-          : 'Ошибка подключения: ' + error.message);
+        showErr(error.message === 'Invalid login credentials' ? 'Неверный e-mail или пароль' : 'Ошибка подключения: ' + error.message);
         return;
       }
       load();
     });
-    $('logout').onclick = async () => { await sb.auth.signOut(); load(); };
-    $('blockBtn').onclick = async () => {
-      if (!$('blockDate').value) return;
-      const { error } = await sb.from('blocks').upsert({ day: $('blockDate').value, slot: $('blockTime').value });
-      if (error) showErr(error.message);
-      load();
-    };
+    $('logout').onclick = async () => { await sb.auth.signOut(); started = false; load(); };
+
     load();
-    setInterval(() => { if (!$('panel').hidden) load(); }, 60000);
+    setInterval(() => {
+      if (!$('panel').hidden && !paint && !$('tab-schedule').hidden && !$('bkDlg').open) loadWeek();
+    }, 60000);
   </script>
 </body>
 

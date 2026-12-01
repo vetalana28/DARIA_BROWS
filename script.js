@@ -20,7 +20,7 @@ window.addEventListener('scroll', handleScrollAnimation);
 
 
 // ===== МОБИЛЬНЫЙ СЛАЙДЕР С СВАЙПОМ =====
-(function() {
+(function () {
     const slider = document.getElementById('mobileSlider');
     if (!slider) return;
 
@@ -45,10 +45,10 @@ window.addEventListener('scroll', handleScrollAnimation);
     function goToSlide(index) {
         if (index < 0) index = slides.length - 1;
         if (index >= slides.length) index = 0;
-        
+
         currentIndex = index;
         slider.style.transform = `translateX(-${currentIndex * 100}%)`;
-        
+
         dots.forEach((dot, i) => {
             dot.classList.toggle('active', i === currentIndex);
         });
@@ -66,12 +66,12 @@ window.addEventListener('scroll', handleScrollAnimation);
         if (!isDragging) return;
         currentX = e.touches[0].clientX;
         const diff = currentX - startX;
-        
+
         if (Math.abs(diff) > 5) {
             isSwiping = true;
-            e.preventDefault(); 
+            e.preventDefault();
         }
-        
+
         const offset = -currentIndex * 100 + (diff / slider.offsetWidth) * 100;
         slider.style.transform = `translateX(${offset}%)`;
     }, { passive: false });
@@ -80,11 +80,11 @@ window.addEventListener('scroll', handleScrollAnimation);
         if (!isDragging) return;
         isDragging = false;
         slider.style.transition = 'transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
-        
+
         if (isSwiping) {
             const diff = currentX - startX;
-            const threshold = 50; 
-            
+            const threshold = 50;
+
             if (diff < -threshold) {
                 goToSlide(currentIndex + 1);
             } else if (diff > threshold) {
@@ -93,7 +93,7 @@ window.addEventListener('scroll', handleScrollAnimation);
                 goToSlide(currentIndex);
             }
         }
-        
+
         isSwiping = false;
     }, { passive: true });
 
@@ -122,7 +122,7 @@ window.addEventListener('scroll', handleScrollAnimation);
         isMouseDown = false;
         slider.style.transition = 'transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
         slider.style.cursor = 'grab';
-        
+
         const diff = mouseCurrentX - mouseStartX;
         if (diff < -50) {
             goToSlide(currentIndex + 1);
@@ -146,7 +146,7 @@ window.addEventListener('scroll', handleScrollAnimation);
 
 
 // ===== МОБИЛЬНЫЙ СЛАЙДЕР УСЛУГ =====
-(function() {
+(function () {
     const slider = document.getElementById('mobilePriceSlider');
     if (!slider) return;
 
@@ -183,11 +183,11 @@ window.addEventListener('scroll', handleScrollAnimation);
     function goToSlide(index) {
         if (index < 0) index = slides.length - 1;
         if (index >= slides.length) index = 0;
-        
+
         currentIndex = index;
         const actualWidth = getActualSlideWidth();
         slider.style.transform = `translateX(-${currentIndex * actualWidth}%)`;
-        
+
         dots.forEach((dot, i) => {
             dot.classList.toggle('active', i === currentIndex);
         });
@@ -214,12 +214,12 @@ window.addEventListener('scroll', handleScrollAnimation);
         if (!isDragging) return;
         currentX = e.touches[0].clientX;
         const diff = currentX - startX;
-        
+
         if (Math.abs(diff) > 5) {
             isSwiping = true;
             e.preventDefault();
         }
-        
+
         const actualWidth = getActualSlideWidth();
         const offset = -currentIndex * actualWidth + (diff / slider.offsetWidth) * 100;
         slider.style.transform = `translateX(${offset}%)`;
@@ -229,11 +229,11 @@ window.addEventListener('scroll', handleScrollAnimation);
         if (!isDragging) return;
         isDragging = false;
         slider.style.transition = 'transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
-        
+
         if (isSwiping) {
             const diff = currentX - startX;
             const threshold = 20; // уменьшенный порог
-            
+
             if (diff < -threshold) {
                 goToSlide(currentIndex + 1);
             } else if (diff > threshold) {
@@ -272,7 +272,7 @@ window.addEventListener('scroll', handleScrollAnimation);
         isMouseDown = false;
         slider.style.transition = 'transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
         slider.style.cursor = 'grab';
-        
+
         const diff = mouseCurrentX - mouseStartX;
         if (diff < -20) {
             goToSlide(currentIndex + 1);
@@ -315,7 +315,7 @@ window.addEventListener('scroll', handleScrollAnimation);
     const monthLabel = $('calendarMonth');
     const daysGrid = $('calendarDays');
     const dateLabel = $('selectedDateLabel');
-    const timeSlots = [...document.querySelectorAll('.time-slot')];
+    const slotsBox = $('timeSlots');
     const submitBtn = $('submitBooking');
     const msg = $('bookingMsg');
     const myBlock = $('myBookingsBlock');
@@ -327,9 +327,13 @@ window.addEventListener('scroll', handleScrollAnimation);
     const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
     const now = new Date();
     let year = now.getFullYear(), month = now.getMonth();
-    let selectedDate = null, selectedTime = null, busy = [];
+    let selectedDate = null, selectedTime = null;
+    let slots = [];          // [{slot, free}] на выбранную дату
+    let slotsLoading = false;
+    let availDays = null;    // Set дат (YYYY-MM-DD) со свободными окнами; null = ещё не загружено
 
-    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const pad = (n) => String(n).padStart(2, '0');
+    const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const fmtDate = (s) => new Date(s + 'T00:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
 
     // Ключ устройства: по нему клиент видит только свои записи
@@ -358,6 +362,7 @@ window.addEventListener('scroll', handleScrollAnimation);
         msg.className = 'booking-msg' + (text ? (ok ? ' booking-msg--ok' : ' booking-msg--err') : '');
     }
 
+    // ----- Календарь: активны только дни, на которые мастер открыла окна -----
     function renderCalendar() {
         monthLabel.textContent = `${monthNames[month]} ${year}`;
         daysGrid.innerHTML = '';
@@ -376,7 +381,8 @@ window.addEventListener('scroll', handleScrollAnimation);
             btn.className = 'calendar-day';
             btn.textContent = d;
             const cell = new Date(year, month, d);
-            if (cell < todayZero) {
+            const noSlots = availDays && !availDays.has(iso(cell));
+            if (cell < todayZero || noSlots) {
                 btn.classList.add('calendar-day--disabled');
                 btn.disabled = true;
             } else {
@@ -388,35 +394,65 @@ window.addEventListener('scroll', handleScrollAnimation);
         }
     }
 
+    async function loadAvailability() {
+        const first = new Date(year, month, 1), last = new Date(year, month + 1, 0);
+        const forMonth = `${year}-${month}`;
+        try {
+            const list = await rpc('get_days', { p_from: iso(first), p_to: iso(last) });
+            if (forMonth !== `${year}-${month}`) return;   // клиент уже листнул дальше
+            availDays = new Set(list || []);
+        } catch (e) {
+            availDays = null;                              // не получилось — показываем все дни
+        }
+        renderCalendar();
+    }
+
+    // ----- Время: показываем только открытые мастером окна -----
     function renderSlots() {
-        const today = selectedDate && iso(selectedDate) === iso(new Date());
-        const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
-        timeSlots.forEach((slot) => {
-            const t = slot.textContent.trim();
-            const [h, m] = t.split(':').map(Number);
-            const past = today && h * 60 + m <= nowMin;
-            const taken = busy.includes(t);
-            slot.disabled = !selectedDate || taken || past;
-            slot.classList.toggle('time-slot--busy', !!selectedDate && (taken || past));
-            slot.classList.toggle('time-slot--selected', t === selectedTime && !slot.disabled);
+        slotsBox.innerHTML = '';
+        const note = (text) => {
+            const p = document.createElement('p');
+            p.className = 'time-empty';
+            p.textContent = text;
+            slotsBox.appendChild(p);
+        };
+        if (!selectedDate) { note('Сначала выберите дату'); updateSubmit(); return; }
+        if (slotsLoading) { note('Загружаем свободное время…'); updateSubmit(); return; }
+        if (!slots.length) { note('На эту дату нет свободных окон'); updateSubmit(); return; }
+
+        if (selectedTime && !slots.some((s) => s.slot === selectedTime && s.free)) selectedTime = null;
+        slots.forEach((s) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'time-slot';
+            btn.textContent = s.slot;
+            btn.disabled = !s.free;
+            btn.classList.toggle('time-slot--busy', !s.free);
+            btn.classList.toggle('time-slot--selected', s.free && s.slot === selectedTime);
+            btn.addEventListener('click', () => {
+                selectedTime = s.slot;
+                renderSlots();
+            });
+            slotsBox.appendChild(btn);
         });
-        if (selectedTime && timeSlots.find((s) => s.textContent.trim() === selectedTime)?.disabled) selectedTime = null;
         updateSubmit();
     }
 
-    async function loadBusy() {
-        busy = await rpc('get_busy', { p_date: iso(selectedDate) });
+    async function loadSlots() {
+        slots = (await rpc('get_slots', { p_date: iso(selectedDate) })) || [];
     }
 
     async function selectDate(date) {
         selectedDate = date;
         selectedTime = null;
-        busy = [];
+        slots = [];
+        slotsLoading = true;
         showMsg('');
         dateLabel.textContent = date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
         renderCalendar();
         renderSlots();
-        try { await loadBusy(); } catch (e) { showMsg('Не удалось загрузить свободное время', false); }
+        try { await loadSlots(); } catch (e) { showMsg('Не удалось загрузить свободное время', false); }
+        slotsLoading = false;
         renderSlots();
     }
 
@@ -424,12 +460,6 @@ window.addEventListener('scroll', handleScrollAnimation);
         submitBtn.disabled = !(selectedDate && selectedTime && serviceEl.value
             && nameEl.value.trim().length >= 2 && phoneEl.value.replace(/\D/g, '').length >= 10);
     }
-
-    timeSlots.forEach((slot) => slot.addEventListener('click', () => {
-        if (slot.disabled) return;
-        selectedTime = slot.textContent.trim();
-        renderSlots();
-    }));
     [serviceEl, nameEl, phoneEl].forEach((el) => el.addEventListener('input', updateSubmit));
 
     submitBtn.addEventListener('click', async () => {
@@ -443,12 +473,13 @@ window.addEventListener('scroll', handleScrollAnimation);
             });
             showMsg(`Вы записаны на ${fmtDate(iso(selectedDate))} в ${selectedTime}. Ждём вас!`, true);
             selectedTime = null;
-            await loadBusy();
+            await loadSlots();
             renderSlots();
             loadMyBookings();
+            loadAvailability();
         } catch (e) {
             showMsg(e.message, false);
-            try { await loadBusy(); } catch (_) { }
+            try { await loadSlots(); } catch (_) { }
             renderSlots();
         }
     });
@@ -472,6 +503,7 @@ window.addEventListener('scroll', handleScrollAnimation);
                     try {
                         await rpc('cancel_booking', { p_id: b.id, p_token: token });
                         loadMyBookings();
+                        loadAvailability();
                         if (selectedDate) selectDate(selectedDate);
                     } catch (e) { showMsg(e.message, false); }
                 });
@@ -481,13 +513,22 @@ window.addEventListener('scroll', handleScrollAnimation);
         } catch (e) { /* молча */ }
     }
 
-    $('prevMonth').addEventListener('click', () => { month--; if (month < 0) { month = 11; year--; } renderCalendar(); });
-    $('nextMonth').addEventListener('click', () => { month++; if (month > 11) { month = 0; year++; } renderCalendar(); });
+    function changeMonth(delta) {
+        month += delta;
+        if (month < 0) { month = 11; year--; }
+        if (month > 11) { month = 0; year++; }
+        availDays = null;
+        renderCalendar();
+        loadAvailability();
+    }
+    $('prevMonth').addEventListener('click', () => changeMonth(-1));
+    $('nextMonth').addEventListener('click', () => changeMonth(1));
 
     function closeModal() { modal.close(); document.body.style.overflow = ''; }
     function openModal() {
         renderCalendar();
         renderSlots();
+        loadAvailability();
         loadMyBookings();
         modal.showModal();
         document.body.style.overflow = 'hidden';
