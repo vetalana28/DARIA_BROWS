@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>DARIA BROWS — записи</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Montserrat', Arial, sans-serif; }
+  body { margin: 0; background: #F7F4ED; color: #655A53; padding: 20px; }
+  .wrap { max-width: 800px; margin: 0 auto; }
+  h1 { font-weight: 500; color: #494239; font-size: 26px; }
+  h2 { font-size: 16px; color: #494239; margin: 28px 0 10px; text-transform: capitalize; }
+  input, select, button { padding: 10px 14px; border-radius: 10px; border: 1.5px solid #E5DBD1; background: #fff; font-size: 14px; color: #655A53; }
+  button { cursor: pointer; background: #494239; color: #F7F4ED; border-color: #494239; }
+  button.ghost { background: transparent; color: #655A53; border-color: #C9B8A6; }
+  .card { background: #fff; border-radius: 16px; padding: 14px 18px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; box-shadow: 0 2px 10px rgba(77,77,77,.06); }
+  .time { font-weight: 600; color: #494239; margin-right: 10px; }
+  .muted { font-size: 13px; opacity: .8; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .blocked { background: #EEE4DA; }
+  #err { color: #B0554A; min-height: 20px; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Записи клиентов</h1>
+
+  <div id="login" class="row">
+    <input type="password" id="pass" placeholder="Пароль мастера">
+    <button id="enter">Войти</button>
+  </div>
+  <p id="err"></p>
+
+  <div id="panel" hidden>
+    <div class="card">
+      <div class="row">
+        <input type="date" id="blockDate">
+        <select id="blockTime">
+          <option value="*">Весь день</option>
+          <option>10:00</option><option>11:00</option><option>12:00</option><option>14:00</option>
+          <option>15:00</option><option>16:00</option><option>17:00</option><option>18:00</option>
+          <option>19:00</option><option>20:00</option><option>21:00</option>
+        </select>
+        <button id="blockBtn">Закрыть для записи</button>
+      </div>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+const API = 'api.php';
+const $ = (id) => document.getElementById(id);
+let pass = sessionStorage.getItem('adm') || '';
+
+async function call(action, body) {
+  const r = await fetch(`${API}?action=${action}`, {
+    method: body ? 'POST' : 'GET',
+    headers: { 'X-Admin-Password': pass, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Ошибка');
+  return d;
+}
+const fmt = (s) => new Date(s + 'T00:00:00').toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+
+async function load() {
+  try {
+    const { bookings, blocks } = await call('admin_list');
+    $('login').hidden = true; $('panel').hidden = false; $('err').textContent = '';
+    const days = {};
+    bookings.forEach((b) => (days[b.date] ||= { b: [], x: [] }).b.push(b));
+    blocks.forEach((x) => (days[x.date] ||= { b: [], x: [] }).x.push(x));
+    const list = $('list'); list.innerHTML = '';
+    const today = new Date().toISOString().slice(0, 10);
+    Object.keys(days).sort().filter((d) => d >= today).forEach((d) => {
+      const h = document.createElement('h2'); h.textContent = fmt(d); list.appendChild(h);
+      days[d].x.forEach((x) => {
+        const c = document.createElement('div'); c.className = 'card blocked';
+        const t = document.createElement('span');
+        t.textContent = x.time === '*' ? 'Весь день закрыт' : `${x.time} — закрыто`;
+        const bt = document.createElement('button'); bt.className = 'ghost'; bt.textContent = 'Открыть';
+        bt.onclick = async () => { await call('admin_unblock', { date: x.date, time: x.time }); load(); };
+        c.append(t, bt); list.appendChild(c);
+      });
+      days[d].b.forEach((b) => {
+        const c = document.createElement('div'); c.className = 'card';
+        const info = document.createElement('div');
+        const line = document.createElement('div');
+        const tm = document.createElement('span'); tm.className = 'time'; tm.textContent = b.time;
+        line.append(tm, document.createTextNode(`${b.name} — ${b.service}`));
+        const ph = document.createElement('a'); ph.href = 'tel:+' + b.phone; ph.className = 'muted'; ph.textContent = '+' + b.phone;
+        info.append(line, ph);
+        const bt = document.createElement('button'); bt.className = 'ghost'; bt.textContent = 'Отменить';
+        bt.onclick = async () => { if (confirm('Отменить запись?')) { await call('admin_cancel', { id: b.id }); load(); } };
+        c.append(info, bt); list.appendChild(c);
+      });
+    });
+    if (!list.children.length) list.textContent = 'Записей пока нет';
+  } catch (e) {
+    sessionStorage.removeItem('adm');
+    $('login').hidden = false; $('panel').hidden = true; $('err').textContent = pass ? e.message : '';
+  }
+}
+$('enter').onclick = () => { pass = $('pass').value; sessionStorage.setItem('adm', pass); load(); };
+$('pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('enter').click(); });
+$('blockBtn').onclick = async () => {
+  if (!$('blockDate').value) return;
+  await call('admin_block', { date: $('blockDate').value, time: $('blockTime').value }); load();
+};
+if (pass) load();
+setInterval(() => { if (!$('panel').hidden) load(); }, 60000);
+</script>
+</body>
+</html>

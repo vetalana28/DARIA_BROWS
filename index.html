@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="yandex-verification" content="5ee9070ddcf458f6" />
+
+    <link rel="stylesheet" href="style.css?v=20260816">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- SEO META-теги -->
+    <title>Бровист в Нижнекамске | Коррекция и окрашивание бровей | DARIA BROWS</title>
+    <meta name="description"
+        content="Мастер-бровист Дарья в Нижнекамске. Услуги по коррекции, окрашиванию и долговременной укладке бровей. Запись онлайн. ТРЦ Рамус Молл.">
+    <meta name="keywords"
+        content="бровист нижнекамск, мастер бровей нижнекамск, коррекция бровей нижнекамск, окрашивание бровей, долговременная укладка бровей, ламинирование бровей, brow master нижнекамск">
+
+    <link rel="shortcut icon" href="image/fav.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Italiana&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Подключаем Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <!-- Подключаем Swiper JS -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+
+
+
+
+
+    <header>
+        <div class="header__container container">
+
+            <nav class="header__nav">
+                <ul class="header__menu">
+                    <li><a href="#my-bookings">Мои записи</a></li>
+                    <li><a href="#booking">Записаться</a></li>
+                </ul>
+            </nav>
+
+            <div class="header__GlavLogo">
+                <a href="index.html">
+                    <p>DARIA BROWS</p>
+                </a>
+            </div>
+
+            <div class="header__messengers">
+                <a href="https://www.instagram.com/darriasbrows_nk?igsh=Y2Q5MTJ2dXU1Z2k1&utm_source=qr" target="_blank">
+                    <img src="image/v1.svg" alt="Инстаграм">
+                </a>
+                <a href="https://max.ru/u/f9LHodD0cOJO1eeQd03f_7WoZnkIryZgeBaOC31FsjknjFRSly8gJY9HIbQ" target="_blank">
+                    <img src="image/v2.svg" alt="МАКС">
+                </a>
+                <a href="https://t.me/darya_prrk" target="_blank">
+                    <img src="image/v3.svg" alt="Телеграм">
+                </a>
+
+                <a href="https://vk.ru/dariaaa2702" target="_blank">
+                    <img src="image/v4.svg" alt="ВКонтакте">
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+       
+        <dialog id="bookingModal" class="booking-modal">
+            <div class="booking-modal__overlay"></div>
+
+            <div class="booking-modal__content">
+                <button class="booking-modal__close" id="closeModal" aria-label="Закрыть">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </button>
+
+                <div class="booking-modal__header">
+                    <p class="booking-modal__subtitle">DARIA BROWS</p>
+                    <h2 class="booking-modal__title">Запись на процедуру</h2>
+                </div>
+
+                <div class="booking-modal__body">
+                    <div class="calendar-block">
+                        <div class="calendar-header">
+                            <button type="button" class="calendar-nav" id="prevMonth" aria-label="Предыдущий месяц">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                    <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </button>
+                            <h3 class="calendar-month" id="calendarMonth"></h3>
+                            <button type="button" class="calendar-nav" id="nextMonth" aria-label="Следующий месяц">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                    <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="calendar-weekdays">
+                            <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+                        </div>
+                        <div class="calendar-days" id="calendarDays"></div>
+                    </div>
+
+                    <div class="time-block">
+                        <p class="time-block__title">Выберите время</p>
+                        <p class="time-block__date" id="selectedDateLabel">Дата не выбрана</p>
+                        <div class="time-slots" id="timeSlots">
+                            <button type="button" class="time-slot" disabled>10:00</button>
+                            <button type="button" class="time-slot" disabled>11:00</button>
+                            <button type="button" class="time-slot" disabled>12:00</button>
+                            <button type="button" class="time-slot" disabled>14:00</button>
+                            <button type="button" class="time-slot" disabled>15:00</button>
+                            <button type="button" class="time-slot" disabled>16:00</button>
+                            <button type="button" class="time-slot" disabled>17:00</button>
+                            <button type="button" class="time-slot" disabled>18:00</button>
+                            <button type="button" class="time-slot" disabled>19:00</button>
+                            <button type="button" class="time-slot" disabled>20:00</button>
+                            <button type="button" class="time-slot" disabled>21:00</button>
+                        </div>
+
+                        <div class="booking-fields">
+                            <select id="bookingService" aria-label="Услуга">
+                                <option value="">Выберите услугу</option>
+                                <option>Д/У</option>
+                                <option>Коррекция</option>
+                                <option>Окрашивание</option>
+                                <option>Д/У 1.0</option>
+                                <option>Д/У 2.0</option>
+                                <option>Комплекс</option>
+                                <option>Архитектура</option>
+                                <option>Удаление усиков</option>
+                                <option>Уход</option>
+                            </select>
+                            <input type="text" id="bookingName" placeholder="Ваше имя" maxlength="60"
+                                autocomplete="name">
+                            <input type="tel" id="bookingPhone" placeholder="Телефон +7" maxlength="20"
+                                autocomplete="tel">
+                        </div>
+                    </div>
+                </div>
+
+                <p class="booking-msg" id="bookingMsg" role="status"></p>
+
+                <div class="booking-modal__footer">
+                    <button type="button" class="booking-modal__submit" id="submitBooking" disabled>ЗАПИСАТЬСЯ</button>
+                </div>
+
+                <div class="my-bookings" id="myBookingsBlock" hidden>
+                    <h3>Мои записи</h3>
+                    <ul id="myBookings"></ul>
+                </div>
+            </div>
+        </dialog>
+
+
+        <section class="main scroll-animate">
+            <div class="main__container container">
+                <div class="main__image">
+
+                </div>
+
+                <div class="mobile-header" style="display: none;">
+                    <h5>МАСТЕР-БРОВИСТ</h5>
+                </div>
+
+                <div class="main__text">
+                    <h1>ПРЕОБРАЖЕНИЕ</h1>
+                    <p>Которое длиться долго</p>
+
+                    <div class="mobile-header" style="display: none;">
+                        <h5>Д/У · ОКРАШИВАНИЕ · КОРРЕКЦИЯ </h5>
+                    </div>
+
+                    <button class="main__button"><a href="#booking">ЗАПИСАТЬСЯ</a></button>
+                </div>
+            </div>
+        </section>
+
+        <section class="portfolio scroll-animate">
+            <div class="portfolio-lable ">
+                <div style="border-bottom: 1.5px solid #C5BDB6; width: 395px;"></div>
+                <h1>Портфолио</h1>
+                <div style="border-bottom: 1.5px solid #C5BDB6; width: 395px;"></div>
+            </div>
+
+
+            <div class="portfolio-slider">
+                <!-- Радиокнопки для управления -->
+                <input type="radio" name="slide" id="slide1" checked>
+                <input type="radio" name="slide" id="slide2">
+                <input type="radio" name="slide" id="slide3">
+
+                <div class="slider-wrapper">
+                    <div class="slider-track">
+                        <!-- Слайд 1 (девушки 1,2,3) -->
+                        <div class="slide">
+                            <img src="image/girl1.png" alt="Работа 1">
+                            <img src="image/girl2.png" alt="Работа 2">
+                            <img src="image/girl3.png" alt="Работа 3">
+                        </div>
+                        <!-- Слайд 2 (девушки 4,5,6) -->
+                        <div class="slide">
+                            <img src="image/girl4.png" alt="Работа 4">
+                            <img src="image/girl5.png" alt="Работа 5">
+                            <img src="image/girl6.png" alt="Работа 6">
+                        </div>
+                        <!-- Слайд 3 (девушки 7,8,9) -->
+                        <div class="slide">
+                            <img src="image/girl7.png" alt="Работа 7">
+                            <img src="image/girl8.png" alt="Работа 8">
+                            <img src="image/girl9.png" alt="Работа 9">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Кнопки навигации -->
+                <div class="slider-nav">
+                    <label for="slide1" class="nav-btn"></label>
+                    <label for="slide2" class="nav-btn"></label>
+                    <label for="slide3" class="nav-btn"></label>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Мобильный слайдер (по 1 фото, свайп) -->
+        <div class="mobile-slider-wrapper scroll-animate">
+            <div class="mobile-slider-container" id="mobileSlider">
+                <div class="mobile-slide">
+                    <img src="image/girl1.png" alt="Работа 1">
+                </div>
+                <div class="mobile-slide">
+                    <img src="image/girl2.png" alt="Работа 2">
+                </div>
+                <div class="mobile-slide">
+                    <img src="image/girl3.png" alt="Работа 3">
+                </div>
+                <div class="mobile-slide">
+                    <img src="image/girl4.png" alt="Работа 4">
+                </div>
+                <div class="mobile-slide">
+                    <img src="image/girl5.png" alt="Работа 5">
+                </div>
+                <div class="mobile-slide">
+                    <img src="image/girl6.png" alt="Работа 6">
+                </div>
+                <div class="mobile-slide">
+                    <img src="image/girl7.png" alt="Работа 7">
+                </div>
+                <div class="mobile-slide">
+                    <img src="image/girl8.png" alt="Работа 8">
+                </div>
+                <div class="mobile-slide">
+                    <img src="image/girl9.png" alt="Работа 9">
+                </div>
+            </div>
+
+            <!-- Индикаторы (точки) -->
+            <div class="mobile-slider-dots" id="mobileDots"></div>
+        </div>
+
+
+        <section class="place scroll-animate">
+            <div class="place-text container">
+                <h1>ГДЕ НАХОДИСЯ</h1>
+                <h2>Где Наша Студия?</h2>
+                <ul>
+                    <li>г.Нижнекамск</li>
+                    <li>ТРЦ Рамус Молл, Сююмбике 7</li>
+                    <li>5 этаж, салон красоты «Бигуди»</li>
+
+                </ul>
+                <p class="place-address-mobile">г. Нижнекамск ТРЦ Рамус Молл, Сююмбике 7, 5 этаж, салон красоты «Бигуди»
+                </p>
+                <button class="place__button "><a href="#booking">ЗАПИСАТЬСЯ</a></button>
+
+            </div>
+        </section>
+
+        <section class="aboutme scroll-animate">
+
+            <div class="aboutme-header">
+                <div class="line1"></div>
+                <h1>Обо мне</h1>
+                <div class="line2"></div>
+            </div>
+
+            <div class="aboutme-text-img">
+                <div class="aboutme-text container">
+                    <p>Меня зовут Даша и я знаю, как страшно доверить свое лицо незнакомцу.</p>
+
+                    <p>Поэтому моя главная задача — не просто сделать красивые брови, а сделать безопасно и со вкусом.
+                    </p>
+
+                    <div class="aboutme-block aboutme-block1">
+                        <h1>01</h1>
+                        <p>Стаж работы — 3 года</p>
+                    </div>
+                    <div class="aboutme-block">
+                        <h1>02</h1>
+                        <p>Использую только качественные материалы одноразовые расходники.</p>
+                    </div>
+                    <div class="aboutme-block">
+                        <h1>03</h1>
+                        <p>Проконсультирую в чате, если в чём-то не уверены</p>
+                    </div>
+                </div>
+
+
+                <img src="image/aboutme.png" alt="">
+            </div>
+        </section>
+
+
+
+        <section class="price scroll-animate">
+            <div class="price-text container">
+                <div class="price-header">
+                    <h1>Услуги</h1>
+                    <h2>прайс-лист</h2>
+                </div>
+
+                <!-- Слайдер с карточками -->
+                <div class="price-slider">
+                    <!-- Радиокнопки для управления -->
+                    <input type="radio" name="price-slide" id="price-slide1" checked>
+                    <input type="radio" name="price-slide" id="price-slide2">
+                    <input type="radio" name="price-slide" id="price-slide3">
+
+                    <div class="price-slider-wrapper">
+                        <div class="price-slider-track">
+                            <!-- Слайд 1 (карточки 1-3) -->
+                            <div class="price-slide">
+                                <div class="rectangle">
+                                    <div class="square">
+                                        <img src="image/i1.svg" alt="">
+                                    </div>
+                                    <p class="glav">Д/У</p>
+                                    <p>Долговременная укладка</p>
+                                    <h1 class="price-cost">1000 ₽</h1>
+                                    <div class="price-time">
+                                        <div class="circle">
+                                            <img src="image/ok.svg" alt="">
+                                        </div>
+                                        <p>Держится до 2 мес.</p>
+                                    </div>
+                                    <button class="main__button"><a
+                                            href="#booking">ЗАПИСАТЬСЯ</a></button>
+                                </div>
+
+                                <div class="rectangle">
+                                    <div class="square">
+                                        <img src="image/i2.svg" alt="">
+                                    </div>
+                                    <p class="glav">Коррекция</p>
+                                    <p>Индивидуальная форма</p>
+                                    <h1 class="price-cost">350 ₽</h1>
+                                    <div class="price-time">
+                                        <div class="circle">
+                                            <img src="image/ok.svg" alt="">
+                                        </div>
+                                        <p>Держится до 2 недель</p>
+                                    </div>
+                                    <button class="main__button"><a
+                                            href="#booking">ЗАПИСАТЬСЯ</a></button>
+                                </div>
+
+                                <div class="rectangle">
+                                    <div class="square">
+                                        <img src="image/i3.svg" alt="">
+                                    </div>
+                                    <p class="glav">Окрашивание</p>
+                                    <p>Стойкий цвет</p>
+                                    <h1 class="price-cost">800 ₽</h1>
+                                    <div class="price-time">
+                                        <div class="circle">
+                                            <img src="image/ok.svg" alt="">
+                                        </div>
+                                        <p>Держится до 4 недель</p>
+                                    </div>
+                                    <button class="main__button"><a
+                                            href="#booking">ЗАПИСАТЬСЯ</a></button>
+                                </div>
+                            </div>
+
+                            <!-- Слайд 2 (карточки 3-6) -->
+                            <div class="price-slide">
+                                <div class="rectangle">
+                                    <div class="square">
+                                        <img src="image/i1.svg" alt="">
+                                    </div>
+                                    <p class="glav">Д/У 1.0</p>
+                                    <p>Д/У + коррекция + уход</p>
+                                    <h1 class="price-cost">1300 ₽</h1>
+                                    <div class="price-time">
+                                        <div class="circle">
+                                            <img src="image/ok.svg" alt="">
+                                        </div>
+                                        <p>Держится до 2 мес.</p>
+                                    </div>
+                                    <button class="main__button"><a
+                                            href="#booking">ЗАПИСАТЬСЯ</a></button>
+                                </div>
+
+                                <div class="rectangle">
+                                    <div class="square">
+                                        <img src="image/i1.svg" alt="">
+                                    </div>
+                                    <p class="glav">Д/У 2.0</p>
+                                    <p>Д/У+коррекция+покрас+уход</p>
+                                    <h1 class="price-cost">1600 ₽</h1>
+                                    <div class="price-time">
+                                        <div class="circle">
+                                            <img src="image/ok.svg" alt="">
+                                        </div>
+                                        <p>Держится до 2 мес.</p>
+                                    </div>
+                                    <button class="main__button"><a
+                                            href="#booking">ЗАПИСАТЬСЯ</a></button>
+                                </div>
+
+                                <div class="rectangle">
+                                    <div class="square">
+                                        <img src="image/i5.svg" alt="">
+                                    </div>
+                                    <p class="glav">Комплекс</p>
+                                    <p>Окрашивание + коррекция</p>
+                                    <h1 class="price-cost">1000 ₽</h1>
+                                    <div class="price-time">
+                                        <div class="circle">
+                                            <img src="image/ok.svg" alt="">
+                                        </div>
+                                        <p>Держится до 2 мес.</p>
+                                    </div>
+                                    <button class="main__button"><a
+                                            href="#booking">ЗАПИСАТЬСЯ</a></button>
+                                </div>
+                            </div>
+
+                            <!-- Слайд 3 (карточки 6-9) -->
+                            <div class="price-slide">
+
+                                <div class="rectangle">
+                                    <div class="square">
+                                        <img src="image/i2.svg" alt="">
+                                    </div>
+                                    <p class="glav">Архитектура</p>
+                                    <p>Подбор формы</p>
+                                    <h1 class="price-cost">300 ₽</h1>
+                                    <div class="price-time">
+                                        <div class="circle">
+                                            <img src="image/ok.svg" alt="">
+                                        </div>
+                                        <p>Держится до 2 недель</p>
+                                    </div>
+                                    <button class="main__button"><a
+                                            href="#booking">ЗАПИСАТЬСЯ</a></button>
+                                </div>
+                                <div class="rectangle">
+                                    <div class="square">
+                                        <img src="image/i2.svg" alt="">
+                                    </div>
+                                    <p class="glav">Удаление усиков</p>
+                                    <p>С заботой о коже</p>
+                                    <h1 class="price-cost">200 ₽</h1>
+                                    <div class="price-time">
+                                        <div class="circle">
+                                            <img src="image/ok.svg" alt="">
+                                        </div>
+                                        <p>Держится до 1 мес.</p>
+                                    </div>
+                                    <button class="main__button"><a
+                                            href="#booking">ЗАПИСАТЬСЯ</a></button>
+                                </div>
+                                <div class="rectangle">
+                                    <div class="square">
+                                        <img src="image/i4.svg" alt="">
+                                    </div>
+                                    <p class="glav">Уход</p>
+                                    <p>Нанесение состава</p>
+                                    <h1 class="price-cost">300 ₽</h1>
+                                    <div class="price-time">
+                                        <div class="circle">
+                                            <img src="image/ok.svg" alt="">
+                                        </div>
+                                        <p>Держится до 2 недель</p>
+                                    </div>
+                                    <button class="main__button"><a
+                                            href="#booking">ЗАПИСАТЬСЯ</a></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Кнопки навигации -->
+                    <div class="price-slider-nav">
+                        <label for="price-slide1" class="price-nav-btn"></label>
+                        <label for="price-slide2" class="price-nav-btn"></label>
+                        <label for="price-slide3" class="price-nav-btn"></label>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+
+            <!-- Мобильный слайдер услуг (по 1 карточке, свайп) -->
+            <div class="mobile-price-wrapper scroll-animate">
+                <div class="mobile-price-container" id="mobilePriceSlider">
+                    <div class="mobile-price-slide">
+                        <div class="rectangle">
+                            <div class="square">
+                                <img src="image/i1.svg" alt="">
+                            </div>
+                            <p class="glav">Д/У</p>
+                            <p>Долговременная укладка</p>
+                            <h1 class="price-cost">1000 ₽</h1>
+                            <div class="price-time">
+                                <div class="circle">
+                                    <img src="image/ok.svg" alt="">
+                                </div>
+                                <p>Держится до 2 мес.</p>
+                            </div>
+                            <button class="main__button"><a href="#booking">ЗАПИСАТЬСЯ</a></button>
+                        </div>
+                    </div>
+                    <div class="mobile-price-slide">
+                        <div class="rectangle">
+                            <div class="square">
+                                <img src="image/i2.svg" alt="">
+                            </div>
+                            <p class="glav">Коррекция</p>
+                            <p>Индивидуальная форма</p>
+                            <h1 class="price-cost">350 ₽</h1>
+                            <div class="price-time">
+                                <div class="circle">
+                                    <img src="image/ok.svg" alt="">
+                                </div>
+                                <p>Держится до 2 недель</p>
+                            </div>
+                            <button class="main__button"><a href="#booking">ЗАПИСАТЬСЯ</a></button>
+                        </div>
+                    </div>
+                    <div class="mobile-price-slide">
+                        <div class="rectangle">
+                            <div class="square">
+                                <img src="image/i3.svg" alt="">
+                            </div>
+                            <p class="glav">Окрашивание</p>
+                            <p>Стойкий цвет</p>
+                            <h1 class="price-cost">800 ₽</h1>
+                            <div class="price-time">
+                                <div class="circle">
+                                    <img src="image/ok.svg" alt="">
+                                </div>
+                                <p>Держится до 4 недель</p>
+                            </div>
+                            <button class="main__button"><a href="#booking">ЗАПИСАТЬСЯ</a></button>
+                        </div>
+                    </div>
+                    <div class="mobile-price-slide">
+                        <div class="rectangle">
+                            <div class="square">
+                                <img src="image/i1.svg" alt="">
+                            </div>
+                            <p class="glav">Д/У 1.0</p>
+                            <p>Д/У + коррекция + уход</p>
+                            <h1 class="price-cost">1300 ₽</h1>
+                            <div class="price-time">
+                                <div class="circle">
+                                    <img src="image/ok.svg" alt="">
+                                </div>
+                                <p>Держится до 2 мес.</p>
+                            </div>
+                            <button class="main__button"><a href="#booking">ЗАПИСАТЬСЯ</a></button>
+                        </div>
+                    </div>
+                    <div class="mobile-price-slide">
+                        <div class="rectangle">
+                            <div class="square">
+                                <img src="image/i1.svg" alt="">
+                            </div>
+                            <p class="glav">Д/У 2.0</p>
+                            <p>Д/У+коррекция+покрас+уход</p>
+                            <h1 class="price-cost">1600 ₽</h1>
+                            <div class="price-time">
+                                <div class="circle">
+                                    <img src="image/ok.svg" alt="">
+                                </div>
+                                <p>Держится до 2 мес.</p>
+                            </div>
+                            <button class="main__button"><a href="#booking">ЗАПИСАТЬСЯ</a></button>
+                        </div>
+                    </div>
+                    <div class="mobile-price-slide">
+                        <div class="rectangle">
+                            <div class="square">
+                                <img src="image/i5.svg" alt="">
+                            </div>
+                            <p class="glav">Комплекс</p>
+                            <p>Окрашивание + коррекция</p>
+                            <h1 class="price-cost">1000 ₽</h1>
+                            <div class="price-time">
+                                <div class="circle">
+                                    <img src="image/ok.svg" alt="">
+                                </div>
+                                <p>Держится до 2 мес.</p>
+                            </div>
+                            <button class="main__button"><a href="#booking">ЗАПИСАТЬСЯ</a></button>
+                        </div>
+                    </div>
+                    <div class="mobile-price-slide">
+                        <div class="rectangle">
+                            <div class="square">
+                                <img src="image/i2.svg" alt="">
+                            </div>
+                            <p class="glav">Архитектура</p>
+                            <p>Подбор формы</p>
+                            <h1 class="price-cost">300 ₽</h1>
+                            <div class="price-time">
+                                <div class="circle">
+                                    <img src="image/ok.svg" alt="">
+                                </div>
+                                <p>Держится до 2 недель</p>
+                            </div>
+                            <button class="main__button"><a href="#booking">ЗАПИСАТЬСЯ</a></button>
+                        </div>
+                    </div>
+                    <div class="mobile-price-slide">
+                        <div class="rectangle">
+                            <div class="square">
+                                <img src="image/i2.svg" alt="">
+                            </div>
+                            <p class="glav">Удаление усиков</p>
+                            <p>С заботой о коже</p>
+                            <h1 class="price-cost">200 ₽</h1>
+                            <div class="price-time">
+                                <div class="circle">
+                                    <img src="image/ok.svg" alt="">
+                                </div>
+                                <p>Держится до 1 мес.</p>
+                            </div>
+                            <button class="main__button"><a href="#booking">ЗАПИСАТЬСЯ</a></button>
+                        </div>
+                    </div>
+                    <div class="mobile-price-slide">
+                        <div class="rectangle">
+                            <div class="square">
+                                <img src="image/i4.svg" alt="">
+                            </div>
+                            <p class="glav">Уход</p>
+                            <p>Нанесение состава</p>
+                            <h1 class="price-cost">300 ₽</h1>
+                            <div class="price-time">
+                                <div class="circle">
+                                    <img src="image/ok.svg" alt="">
+                                </div>
+                                <p>Держится до 2 недель</p>
+                            </div>
+                            <button class="main__button"><a href="#booking">ЗАПИСАТЬСЯ</a></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Индикаторы (точки) -->
+                <div class="mobile-price-dots" id="mobilePriceDots"></div>
+            </div>
+        </section>
+
+
+
+    </main>
+
+    <footer>
+        <div class="footer-in container scroll-animate">
+            <div class="block1">
+                <div class="footer-logo">
+                    <img src="image/LOGO.svg" alt="">
+                    <h2>DARIA BROWS</h2>
+                    <h5>МАСТЕР-БРОВИСТ</h5>
+                </div>
+            </div>
+
+            <div class="block2">
+                <div class="footer-firstblock">
+                    <div class="footer-phone">
+                        <div class="footer-phone-zaglav">
+                            <img src="image/iconphone.svg" alt="01">
+                            <h1>+7 904 714 5924</h1>
+                        </div>
+                        <p>Звоните или пишите, если
+                            остались вопросы. (12:00-22:00)</p>
+                    </div>
+
+
+
+
+                    <div class="footer-phone mobile-none">
+                        <h1 class="society">Соцсети:</h1>
+                        <p>Пишите по вопросам и консультации.</p>
+                    </div>
+                </div>
+
+
+
+
+                <div class="footer-firstblock">
+                    <div class="footer-phone">
+                        <div class="footer-phone-zaglav">
+                            <img src="image/iconhome.svg" alt="01">
+                            <h1>г.Нижнекамск</h1>
+                        </div>
+                        <p>ТРЦ Рамус Молл, Сююмбике 7
+                            5 этаж, салон красоты «Бигуди»</p>
+                    </div>
+
+                    <div class="footer-phone mobile-price-wrapper">
+                        <h1 class="society">Соцсети:</h1>
+                    </div>
+
+
+                    <div class="footer__messengers">
+                        <a href="https://www.instagram.com/darriasbrows_nk?igsh=Y2Q5MTJ2dXU1Z2k1&utm_source=qr"
+                            target="_blank">
+                            <img src="image/v1.svg" alt="Инстаграм">
+                        </a>
+                        <a href="https://max.ru/u/f9LHodD0cOJO1eeQd03f_7WoZnkIryZgeBaOC31FsjknjFRSly8gJY9HIbQ"
+                            target="_blank">
+                            <img src="image/v2.svg" alt="МАКС">
+                        </a>
+                        <a href="https://t.me/darya_prrk" target="_blank">
+                            <img src="image/v3.svg" alt="Телеграм">
+                        </a>
+
+                        <a href="https://vk.ru/dariaaa2702" target="_blank">
+                            <img src="image/v4.svg" alt="ВКонтакте">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script src="script.js"></script>
+
+</body>
+
+</html>
