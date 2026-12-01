@@ -24,7 +24,7 @@ window.addEventListener('scroll', handleScrollAnimation);
 //МОДАЛЬНОЕ ОКНО ЗАПИСИ =====
 (function () {
     // ↓↓↓ ВСТАВЬТЕ СВОИ ДАННЫЕ из Supabase (Project Settings → API) ↓↓↓
-    const SUPABASE_URL = 'https://sb_publishable_lva1EuL7QNfFnAJ7cXhPxg_lUeJOfit.supabase.co';
+    const SUPABASE_URL = 'https://dgizmfahqokqufrlwpoc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_lva1EuL7QNfFnAJ7cXhPxg_lUeJOfit';
     // ↑↑↑ эти значения публичные, это нормально — данные защищены правилами в базе ↑↑↑
 
@@ -50,7 +50,7 @@ window.addEventListener('scroll', handleScrollAnimation);
     const nameEl = $('bookingName');
     const phoneEl = $('bookingPhone');
 
-    const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+    const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
     const now = new Date();
     let year = now.getFullYear(), month = now.getMonth();
     let selectedDate = null, selectedTime = null, busy = [];
@@ -173,7 +173,7 @@ window.addEventListener('scroll', handleScrollAnimation);
             loadMyBookings();
         } catch (e) {
             showMsg(e.message, false);
-            try { await loadBusy(); } catch (_) {}
+            try { await loadBusy(); } catch (_) { }
             renderSlots();
         }
     });
