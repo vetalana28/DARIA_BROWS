@@ -131,11 +131,34 @@
                                 autocomplete="name">
                             <input type="tel" id="bookingPhone" placeholder="Телефон +7" maxlength="20"
                                 autocomplete="tel">
+
+                            <p class="booking-hint">Укажите номер, привязанный к вашему Telegram — туда придёт
+                                подтверждение записи и напоминание.
+                            </p>
+
+                            <label class="consent">
+                                <input type="checkbox" id="bookingConsent">
+                                <span class="consent__box"></span>
+                                <span class="consent__text">Я даю согласие на обработку моих персональных данных (имя,
+                                    телефон) для записи на
+                                    процедуру и
+                                    ознакомлен(а) с <a href="privacy.html" target="_blank" rel="noopener">политикой
+                                        конфиденциальности</a></span>
+                            </label>
+
+
                         </div>
                     </div>
                 </div>
 
                 <p class="booking-msg" id="bookingMsg" role="status"></p>
+                <div class="confirm-box" id="confirmBox" hidden>
+                    <p>Почти готово! Запись удерживается 15 минут. Откройте Telegram, нажмите «Старт» и
+                        поделитесь номером кнопкой —
+                        запись подтвердится.</p>
+                    <a class="confirm-box__btn" id="tgLink" href="#" target="_blank" rel="noopener">Подтвердить в
+                        Telegram</a>
+                </div>
 
                 <div class="booking-modal__footer">
                     <button type="button" class="booking-modal__submit" id="submitBooking" disabled>ЗАПИСАТЬСЯ</button>

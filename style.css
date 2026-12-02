@@ -1962,3 +1962,111 @@ html {
     font-size: 13px;
     opacity: .8;
 }
+
+/* ===== Добавьте в конец style.css ===== */
+.booking-hint {
+    font-size: 11px;
+    line-height: 1.4;
+    opacity: .8;
+    margin-top: -2px;
+}
+
+/* Галочка согласия в стиле сайта */
+.booking-modal__content .consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 6px;
+}
+
+.booking-modal__content .consent input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.booking-modal__content .consent__box {
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: 1.5px solid #C9B8A6;
+    background-color: #FFFFFF;
+    position: relative;
+    transition: all .2s ease;
+    margin-top: 1px;
+}
+
+.booking-modal__content .consent:hover .consent__box {
+    border-color: #92867E;
+}
+
+.booking-modal__content .consent input:checked+.consent__box {
+    background-color: #494239;
+    border-color: #494239;
+}
+
+.booking-modal__content .consent input:checked+.consent__box::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 6px;
+    height: 11px;
+    border: solid #F7F4ED;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.booking-modal__content .consent input:focus-visible+.consent__box {
+    box-shadow: 0 0 0 3px rgba(201, 184, 166, .5);
+}
+
+.booking-modal__content .consent__text a {
+    color: #655A53;
+    text-decoration: underline;
+}
+
+/* Блок «подтвердите в Telegram» */
+.confirm-box {
+    margin-top: 20px;
+    padding: 18px 20px;
+    border-radius: 20px;
+    background: #FFFFFF;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(77, 77, 77, .06);
+}
+
+.confirm-box p {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.booking-modal__content .confirm-box a.confirm-box__btn {
+    display: inline-block;
+    padding: 12px 30px;
+    border-radius: 40px;
+    background-color: #494239;
+    color: #F7F4ED;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.booking-modal__content .confirm-box a.confirm-box__btn:hover {
+    background-color: #655A53;
+}
+
+.my-bookings li {
+    flex-wrap: wrap;
+}
+
+.my-bookings__link {
+    font-size: 12px;
+    text-decoration: underline;
+    color: #655A53;
+}

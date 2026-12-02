@@ -292,7 +292,6 @@
       justify-content: center;
       gap: 8px;
       margin-top: 4px;
-      flex-wrap: wrap;
     }
 
     .lnk {
@@ -402,6 +401,14 @@
       font-size: 14px;
     }
 
+    .fld {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
     #toast {
       position: fixed;
       left: 50%;
@@ -482,6 +489,7 @@
           <button class="ghost" id="prevWeek">← Назад</button>
           <div class="week" id="weekLabel"></div>
           <div class="row" style="gap:8px">
+            <button class="ghost" id="manualBtn">＋ Записать клиента</button>
             <button class="ghost" id="todayWeek">Сегодня</button>
             <button class="ghost" id="nextWeek">Вперёд →</button>
           </div>
@@ -512,6 +520,19 @@
     <div class="row" style="margin-top:18px">
       <button id="dlgCancel">Отменить запись</button>
       <button class="ghost" id="dlgClose">Закрыть</button>
+    </div>
+  </dialog>
+
+  <dialog id="manualDlg">
+    <h3>Записать клиента вручную</h3>
+    <label class="fld">Дата <input type="date" id="mDate"></label>
+    <label class="fld">Время <select id="mTime"></select></label>
+    <label class="fld">Услуга <select id="mService"></select></label>
+    <label class="fld">Имя <input type="text" id="mName" maxlength="60"></label>
+    <label class="fld">Телефон (необязательно) <input type="tel" id="mPhone" maxlength="20"></label>
+    <div class="row" style="margin-top:14px">
+      <button id="mSave">Записать</button>
+      <button class="ghost" id="mClose">Закрыть</button>
     </div>
   </dialog>
 
@@ -795,8 +816,8 @@
       $('dlgTitle').textContent = `${parseDay(b.day).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}, ${b.slot}`;
       $('dlgWho').textContent = b.name;
       $('dlgService').textContent = b.service;
-      $('dlgPhone').textContent = '+' + b.phone;
-      $('dlgPhone').href = 'tel:+' + b.phone;
+      $('dlgPhone').textContent = b.phone ? '+' + b.phone : 'без телефона';
+      $('dlgPhone').href = b.phone ? 'tel:+' + b.phone : '#';
       $('bkDlg').showModal();
     }
     $('dlgClose').onclick = () => $('bkDlg').close();
@@ -824,7 +845,7 @@
           const c = el('div', 'bcard');
           const info = el('div'); const line = el('div');
           line.append(el('span', 'btime', b.slot), document.createTextNode(`${b.name} — ${b.service}`));
-          const ph = el('a', 'muted', '+' + b.phone); ph.href = 'tel:+' + b.phone;
+          const ph = el('a', 'muted', b.phone ? '+' + b.phone : 'без телефона'); if (b.phone) ph.href = 'tel:+' + b.phone;
           info.append(line, ph);
           const bt = el('button', 'ghost', 'Отменить');
           bt.onclick = async () => {
@@ -845,6 +866,30 @@
       if (t.dataset.tab === 'list') loadList(); else loadWeek();
     }));
 
+    // ---------- Ручная запись (для клиентов без Telegram) ----------
+    const SERVICES = ['Д/У', 'Коррекция', 'Окрашивание', 'Д/У 1.0', 'Д/У 2.0', 'Комплекс', 'Архитектура', 'Удаление усиков', 'Уход'];
+    function initManual() {
+      fillSelect($('mTime'), '10:00');
+      const s = $('mService'); s.innerHTML = '';
+      SERVICES.forEach((x) => { const o = el('option', '', x); o.value = x; s.appendChild(o); });
+    }
+    $('manualBtn').onclick = () => {
+      $('mDate').value = iso(new Date()); $('mName').value = ''; $('mPhone').value = '';
+      $('manualDlg').showModal();
+    };
+    $('mClose').onclick = () => $('manualDlg').close();
+    $('mSave').onclick = async () => {
+      const day = $('mDate').value, slot = $('mTime').value, service = $('mService').value, name = $('mName').value.trim();
+      if (!day || !slot || !service || name.length < 2) { toast('Заполните дату, время, услугу и имя', true); return; }
+      const phone = $('mPhone').value.replace(/\D/g, '');
+      const { error } = await sb.from('bookings').insert({
+        day, slot, service, name, phone, token_hash: 'manual', status: 'active', confirmed_at: new Date().toISOString()
+      });
+      if (error) { toast(error.code === '23505' ? 'Это время уже занято' : error.message, true); return; }
+      $('manualDlg').close(); toast('Клиент записан');
+      weekStart = mondayOf(parseDay(day)); loadWeek();
+    };
+
     // ---------- Вход ----------
     let started = false;
     async function load() {
@@ -859,7 +904,7 @@
         return;
       }
       $('login').hidden = true; $('panel').hidden = false; $('logout').hidden = false; showErr('');
-      if (!started) { started = true; initTemplateUI(); }
+      if (!started) { started = true; initTemplateUI(); initManual(); }
       loadWeek();
     }
 

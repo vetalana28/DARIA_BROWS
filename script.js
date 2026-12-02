@@ -301,6 +301,9 @@ window.addEventListener('scroll', handleScrollAnimation);
     const SUPABASE_URL = 'https://dgizmfahqokqufrlwpoc.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_lva1EuL7QNfFnAJ7cXhPxg_lUeJOfit';
 
+    // Имя вашего Telegram-бота БЕЗ @, латиницей (например: daria_brows_bot)
+    const TG_BOT = 'DARIA_BROWS_NK_bot';
+
     const TOKEN_KEY = 'dbrows_token';
     const $ = (id) => document.getElementById(id);
 
@@ -323,6 +326,9 @@ window.addEventListener('scroll', handleScrollAnimation);
     const serviceEl = $('bookingService');
     const nameEl = $('bookingName');
     const phoneEl = $('bookingPhone');
+    const consentEl = $('bookingConsent');
+    const confirmBox = $('confirmBox');
+    const tgLink = $('tgLink');
 
     const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
     const now = new Date();
@@ -458,22 +464,51 @@ window.addEventListener('scroll', handleScrollAnimation);
 
     function updateSubmit() {
         submitBtn.disabled = !(selectedDate && selectedTime && serviceEl.value
-            && nameEl.value.trim().length >= 2 && phoneEl.value.replace(/\D/g, '').length >= 10);
+            && nameEl.value.trim().length >= 2 && phoneEl.value.replace(/\D/g, '').length >= 10
+            && consentEl.checked);
     }
-    [serviceEl, nameEl, phoneEl].forEach((el) => el.addEventListener('input', updateSubmit));
+    [serviceEl, nameEl, phoneEl, consentEl].forEach((el) => {
+        el.addEventListener('input', updateSubmit);
+        el.addEventListener('change', updateSubmit);
+    });
+
+    let pollTimer = null;
+    const stopPoll = () => { clearInterval(pollTimer); pollTimer = null; };
+    const tgUrl = (code) => `https://t.me/${TG_BOT}?start=${code}`;
+
+    // Ждём, пока клиент подтвердит номер в Telegram
+    function watchBooking(code) {
+        stopPoll();
+        tgLink.href = tgUrl(code);
+        confirmBox.hidden = false;
+        const until = Date.now() + 16 * 60 * 1000;
+        pollTimer = setInterval(async () => {
+            let st = 'pending';
+            try { st = await rpc('booking_status', { p_code: code }); } catch (e) { return; }
+            if (st === 'pending' && Date.now() < until) return;
+            stopPoll();
+            confirmBox.hidden = true;
+            if (st === 'active') showMsg('Запись подтверждена! Ждём вас. Напоминание придёт в Telegram.', true);
+            else showMsg('Время на подтверждение истекло, запись не сохранена. Попробуйте ещё раз.', false);
+            if (selectedDate) { try { await loadSlots(); } catch (_) { } renderSlots(); }
+            loadMyBookings();
+            loadAvailability();
+        }, 3000);
+    }
 
     submitBtn.addEventListener('click', async () => {
         submitBtn.disabled = true;
         showMsg('');
         try {
-            await rpc('create_booking', {
+            const code = await rpc('create_booking', {
                 p_date: iso(selectedDate), p_time: selectedTime,
                 p_service: serviceEl.value, p_name: nameEl.value.trim(),
-                p_phone: phoneEl.value, p_token: getToken()
+                p_phone: phoneEl.value, p_token: getToken(), p_consent: consentEl.checked
             });
-            showMsg(`Вы записаны на ${fmtDate(iso(selectedDate))} в ${selectedTime}. Ждём вас!`, true);
             selectedTime = null;
-            await loadSlots();
+            showMsg('Время зарезервировано на 15 минут — подтвердите номер в Telegram.', true);
+            watchBooking(code);
+            try { await loadSlots(); } catch (_) { }
             renderSlots();
             loadMyBookings();
             loadAvailability();
@@ -494,7 +529,7 @@ window.addEventListener('scroll', handleScrollAnimation);
             (bookings || []).forEach((b) => {
                 const li = document.createElement('li');
                 const text = document.createElement('span');
-                text.textContent = `${fmtDate(b.day)}, ${b.slot} — ${b.service}`;
+                text.textContent = `${fmtDate(b.day)}, ${b.slot} — ${b.service}` + (b.status === 'pending' ? ' (ждёт подтверждения)' : '');
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.textContent = 'Отменить';
@@ -507,7 +542,14 @@ window.addEventListener('scroll', handleScrollAnimation);
                         if (selectedDate) selectDate(selectedDate);
                     } catch (e) { showMsg(e.message, false); }
                 });
-                li.append(text, btn);
+                li.appendChild(text);
+                if (b.status === 'pending' && b.code) {
+                    const a = document.createElement('a');
+                    a.href = tgUrl(b.code); a.target = '_blank'; a.rel = 'noopener';
+                    a.className = 'my-bookings__link'; a.textContent = 'Подтвердить в Telegram';
+                    li.appendChild(a);
+                }
+                li.appendChild(btn);
                 myList.appendChild(li);
             });
         } catch (e) { /* молча */ }
